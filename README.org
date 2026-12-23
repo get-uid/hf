@@ -1,0 +1,65 @@
+* hf
+
+hf is a lightweight, header-only C utility library designed to simplify generic
+data handling, array operations, and string manipulation. It aims to bring
+convenient, functional-style operations such as map, filter, reduce, and other
+common helper functions to C.
+
+The goal is to provide reusable utilities while keeping the library simple,
+portable, and easy to integrate into existing C projects.
+
+* Development
+See [[file:TODO.org][TODO.org]] for the implementation roadmap, planned features, and development
+progress.
+
+* Docs
+explore /docs for the in(s) and out(s) of the lib.
+
+* Architecture Evolution
+1. string and string-views:
+   The idea started with implementing string and string view. The idea was
+   simple that one of the strings should be mutable and while the other should
+   be only read only. And then some functions we implemented regarding that.
+   (fixed)
+
+2. functions:
+   The primary functions that were implemented in the beginning were foreach,map
+   and filter. They actually were implemented over one another after allocating
+   a memory on the stack or the heap and in both the cases it was much of a
+   different story since I didn't know what I was doing particularly. I wasn't
+   even paying attention to memory leaks and the ownership model.
+   (fixed)
+
+3. rewrite:
+   It was about that point I started testing and trying and turning and tossing
+   with the ideas like how should the structure of the strings be implemented?
+   What should the internal members look like? How would I iterate over the
+   structure? How would I even pass the functional pointer?
+
+   
+   Some utility functions were created for the type conversion from the
+   structure hf_string and hf_string_view to the C style character pointer
+   string.
+   (fixed)
+
+4. accumilator problem:
+   As I was writing the implementation of the functions such as foreach, map,
+   filter, equals. I reached the reduce function and the reduce function takes an
+   accumulator and it provides the end result of that 'type' that you want to
+   pass. So at that point, I needed a type system. I didn't know the type,
+   I didn't know how to get the type of avoid pointer because void pointer
+   pointer is pointing to a struct and that struct will have some type. It could
+   be fh_string, hf_string_view.
+
+   For that I come up with an interesting yet un... I don't know how to describe
+   it. It's a strange idea. So that I would take a unifying type, that is,
+   hf_any, and this type can be converted to all of the data structures like
+   hf_string, hf_stringview, and hf_array. And this type has all the members that
+   other data types have so that I would extract the particular type, that is
+   the hf_type of the particular struct that is getting passing. and it woudn't
+   affect the data since the data in ht_any is void*.
+   (fixed)
+   
+5. hf_array type is array but whats inside this array?:
+   (currently in process).
+

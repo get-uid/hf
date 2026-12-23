@@ -1,0 +1,55 @@
+
+
+At the extremely high level one way to explain how this all works is via this
+ascii diagram. As they claim (an image is worth a thousand words).
+
+The following diagram demonstrates, what the types are, how they are laid out.
+
+#+begin_src txt
+                       HF DATA TYPES
+       +------------------------------------------+
+       |               |             |            |
+  [hf_string]  [hf_string_view]  [hf_array]  [hf_array_view]
+       |                |     <-+       +..............+
+       |  <---+		|	|           |
+    (char *)   |  (char const*)	|	    |
+  	       |	        |	    |
+  	       +----------------+--------(void *)
+  					    |
+                            +---------------+---------------+
+                            |       |       |       |       |
+                           I8      I16     I32     I64     F32
+  			  UI8     UI16    UI32    UI64     F64
+
+
+
+#+end_src
+
+Furthermore the hf_any is used for the void pointer conversion between the other
+three types. The hf_any is only used internally for obtaining the type of struct
+passed as a void pointer. And isn't intented to be used for anything else.
+
+#+begin_src txt
+
+  [hf_any] ---------------------> [hf_string]
+     |
+     +--------------------------> [hf_string_view]
+     |
+     +--------------------------> [hf_array]
+     |
+     +--------------------------> [hf_array_view]
+
+  
+             ---- GENERIC DESCRIPTOR ----
+
+                       hf_any
+                         |
+              +----------+----------+
+              |          |          |
+            void *     hf_type    size_t
+              |
+        Referenced data
+         
+
+#+end_src
+
