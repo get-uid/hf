@@ -24,7 +24,8 @@ typedef enum {
   HF_ERR_LEN_IS_ZERO,
   HF_ERR_LEN_EXCEEDED,
   HF_ERR_NULL_HAS_LEN,
-
+  HF_ERR_INVALID_LENGTH,
+  
   // memory errors
   HF_ERR_MALLOC_FAILED,
   HF_ERR_NULL_POINTER,
@@ -42,9 +43,8 @@ hf_string_view hf_error_message(hf_error error_code);
 typedef enum {
   HF_STRING = 0,	// hf_string
   HF_STRING_VIEW,	// hf_string_view
-  HF_ARRAY,
+
   
-  // hf_array element types.
   HF_I8,		// int8_t
   HF_I16,		// int16_t
   HF_I32,		// int32_t
@@ -58,6 +58,9 @@ typedef enum {
   HF_F32,		// float
   HF_F64,		// double
 
+  
+  HF_ARRAY,		// container
+  
   HF_TYPE_LEN,
 } hf_type;
 
@@ -68,34 +71,27 @@ static inline bool hf_type_is_unsigned_int(hf_type t);
 static inline bool hf_type_is_int(hf_type t);
 static inline bool hf_type_is_float(hf_type t);
 static inline bool hf_type_is_double(hf_type t);
+static inline bool hf_type_is_array(hf_type t);
 static inline size_t hf_type_size(hf_type t, hf_error *error);
 
-#define HF_TYPE_FROM_SIZE(x)                                                   \
-  _Generic((x),                                                                \
-      int8_t: HF_I8,                                                           \
-      int16_t: HF_I16,                                                         \
-      int32_t: HF_I32,                                                         \
-      int64_t: HF_I64,                                                         \
-                                                                               \
-      uint8_t: HF_UI8,                                                         \
-      uint16_t: HF_UI16,                                                       \
-      uint32_t: HF_UI32,                                                       \
-      uint64_t: HF_UI64,                                                       \
-                                                                               \
-      float: HF_F32,                                                           \
-      double: HF_F64,                                                          \
-                                                                               \
-      hf_string: HF_STRING,                                                    \
-      hf_string_view: HF_STRING_VIEW,                                          \
-hf_array: HF_ARRAY)
+#define HF_TYPE_FROM_VALUE(x) _Generic((x), \
+    int8_t:          HF_I8,                 \
+    int16_t:         HF_I16,                \
+    int32_t:         HF_I32,                \
+    int64_t:         HF_I64,                \
+    uint8_t:         HF_UI8,                \
+    uint16_t:        HF_UI16,               \
+    uint32_t:        HF_UI32,               \
+    uint64_t:        HF_UI64,               \
+    float:           HF_F32,                \
+    double:          HF_F64,                \
+    hf_string:       HF_STRING,             \
+    hf_string_view:  HF_STRING_VIEW,        \
+    hf_array:        HF_ARRAY               \
+)
 
-typedef struct {
-  void *value;
-  hf_type type;
-  size_t len;
-  hf_error error;
-} hf_any;
-
+// forward decleartion of private struct (API IS UED
+typedef struct hf_any_DO_NOT_USE__INTERNAL_API DO_NOT_USE__INTERNAL_API ;
 
 typedef struct {
   char *data;
@@ -115,7 +111,7 @@ typedef struct hf_string_view {
   size_t len;
   hf_type type;
   hf_error error;
-} hf_string_view;
+};
 
 hf_string_view hf_string_view_new(char const *data, size_t len);
 hf_string_view hf_string_to_view(hf_string const *s);
@@ -130,20 +126,20 @@ typedef struct {
 #define HF_STRING_NEW(s) hf_string_new((s).data, (s).len)
 #define HF_STRING_VIEW_NEW(s) hf_string_view_new((s).data, (s).len)
 
-// TODO: how does the array know what kind of data is inside aside from
-// type_array itself as it will contain some other data i.e it points to
-// the data.
 typedef struct {
   void *data;
-  size_t len;
+  size_t arr_len;
   hf_type type;
+  hf_type element_type;
   hf_error error;
 } hf_array;
 
 static inline size_t hf_arrlen(void *data, size_t total_len, hf_type type,
 			       hf_error *error);
 hf_array hf_array_new(void *data, size_t total, hf_type type);
-#define HF_ARRAY_NEW(a) hf_array_new(data,  sizeof(a), HF_TYPE_FROM_SIZE(a)[0])
+
+#define HF_ARRAY_NEW(a)						\
+  hf_array_new((void *)(a) , sizeof(a), HF_TYPE_FROM_VALUE(*(a)))
 
 typedef void(*hf_map_cb)(void *el);
 typedef void(*hf_foreach_cb)(void *el);
@@ -155,7 +151,7 @@ bool hf_equal(void const *const a, void const *const b);
 void *hf_map(void *arr, hf_map_cb fn);
 bool hf_foreach(void *arr, hf_foreach_cb fn);
 void *hf_filter(void *arr, hf_filter_cb fn);
-hf_any *hf_reduce(void *arr, hf_reduce_cb fn, hf_any const return_type);
+// hf_any *hf_reduce(void *arr, hf_reduce_cb fn, hf_any const return_type);
 
 #endif /* HF_H */
 
@@ -164,13 +160,23 @@ hf_any *hf_reduce(void *arr, hf_reduce_cb fn, hf_any const return_type);
 #define HF_IMPLEMENTATION // temporarily put for syntax highlights
 #ifdef HF_IMPLEMENTATION
 
+// internal implementation. DO NOT USE DIRECTLY!!!
+typedef struct hf_any_DO_NOT_USE__INTERNAL_API {
+  void *value;		// 8 bytes
+  size_t len;		// 8 bytes
+  hf_type type;		//4 bytes
+  hf_type element_type; // 4 byte
+  hf_error error;	// 4 byte
+};
+
 hf_string_view hf_error_message(hf_error error_code) {
-  hf_string_view result = {.type = HF_STRING_VIEW,};
+  hf_string_view result;
   const char* msg = NULL;
-  if ((error_code >= HF_ERR_LEN) || (error_code < HF_ERR_NONE)) {
+  
+  // remember its hf_error not hf_type.
+  if (error_code >= HF_ERR_LEN) {
     msg = "[HF_ERR_INVALID_TYPE] Unknown Error-code passed to hf_error_message.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_INVALID_TYPE;
     return result;
   }
@@ -178,32 +184,28 @@ hf_string_view hf_error_message(hf_error error_code) {
   switch(error_code) {
   case HF_ERR_NONE: {
     msg = "[HF_ERR_NONE] No Errors found.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_NONE;
     return result;
   };
     
   case HF_ERR_INVALID_TYPE: {
     msg = "[HF_ERR_INVALID_TYPE] Invalid data-type provided.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_INVALID_TYPE;
     return result;
   };
 
   case HF_ERR_UNSUPPORTED_TYPE: {
     msg = "[HF_ERR_INVALID_TYPE] Unsupported data-type.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_INVALID_TYPE;
     return result;
   };
 
   case HF_ERR_INVALID_ARGUMENT: {
     msg = "[HF_ERR_INVALID_ARGUMENT] Invalid argument provided.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_INVALID_ARGUMENT;
     return result;
   };
@@ -211,61 +213,62 @@ hf_string_view hf_error_message(hf_error error_code) {
     
   case HF_ERR_NULL_PASSED: {
     msg = "[HF_ERR_NULL_PASSED] Null passed as argument.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_NULL_PASSED;
     return result;
   };
     
   case HF_ERR_NULL_POINTER: {
     msg = "[HF_ERR_NULL_POINTER] Null pointer encountered.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_NULL_POINTER;
     return result;
   };
 
   case HF_ERR_LEN_IS_ZERO: {
     msg = "[HF_ERR_LEN_IS_ZERO] Length cannot be Zero.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_LEN_IS_ZERO;
     return result;
   };
 
   case HF_ERR_LEN_EXCEEDED: {
     msg = "[HF_ERR_LEN_EXCEEDED] Length exceeds the allowed limit.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_LEN_EXCEEDED;
     return result;
   };
 
   case HF_ERR_NULL_HAS_LEN: {
     msg = "[HF_ERR_NULL_HAS_LEN] Null pointer has a non-zero length.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_NULL_HAS_LEN;
     return result;
   };
-
+  case HF_ERR_INVALID_LENGTH: {
+    msg = "[HF_ERR_INVALID_LENGTH] Length is not a valid multiple of the element size.";
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
+    result.error = HF_ERR_INVALID_LENGTH;
+    return result;
+  };
+    
   case HF_ERR_MALLOC_FAILED: {
     msg = "[HF_ERR_MALLOC_FAILED] Memory allocation un-successful.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_MALLOC_FAILED;
     return result;
   };
-
+    
   case HF_ERR_STRING_READ_ONLY: {
     msg = "[HF_ERR_STRING_READ_ONLY] Cannot modify a read-only string.";
-    result.data = msg;
-    result.len = strlen(msg);
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
     result.error = HF_ERR_STRING_READ_ONLY;
     return result;
   };
   }
 }
+
+//TODO: code refactored to this point --- > start from here later.
 
 static inline bool hf_type_is_valid(hf_type t) {
   return ((t >= HF_STRING) && (t < HF_TYPE_LEN));
@@ -293,6 +296,10 @@ static inline bool hf_type_is_float(hf_type t) {
 
 static inline bool hf_type_is_double(hf_type t) {
     return t == HF_F64;
+}
+
+static inline bool hf_type_is_array(hf_type t) {
+  return t == HF_ARRAY;
 }
 
 static inline size_t hf_type_size(hf_type t, hf_error *error) {
@@ -475,33 +482,48 @@ bool  hf_equal(void const *const a, void const *const b) {
 }
 
 static inline size_t hf_arrlen(size_t total_len, hf_type type,
-			       hf_error *error) {
-  return (total_len / hf_type_size(type, error));
+                               hf_error *error) {
+  size_t element_size = hf_type_size(type, error);
+  
+  if (*error != HF_ERR_NONE || error == NULL) return 0;
+  
+  if (element_size == 0) {
+    *error = HF_ERR_INVALID_TYPE;
+    return 0;
+  }
+  
+  if (total_len % element_size != 0) {
+    *error = HF_ERR_INVALID_LENGTH;
+    return 0;
+  }
+  
+  return total_len / element_size;
 }
 
-hf_array hf_array_new(void *data, size_t total, hf_type type) {
+hf_array hf_array_new(void *data, size_t arr_len, hf_type element_type) {
   hf_array result =  {
     .data = NULL,
-    .len = 0,
+    .arr_len = arr_len,
     .type = HF_ARRAY,
-    .error = HF_ERR_NONE,
+    .element_type = element_type,
+    .error = HF_ERR_NONE
   };
   
-  if (!data) {
-    result.error = HF_ERR_NULL_PASSED;
-    return result;
-  }
-  if (!hf_type_is_valid(type)) {
-    result.error = HF_ERR_INVALID_TYPE;
-    return result;
-  }
-  if (!data && total > 0) {
+  if (!data && arr_len > 0) {
     result.error = HF_ERR_NULL_HAS_LEN;
     return result;
   }
 
-  result.data = data;
-  result.len = hf_arrlen(total, result.type, &result.error);
+  if (!hf_type_is_valid(element_type)) {
+    result.error = HF_ERR_INVALID_TYPE;
+    return result;
+  }
+  result.arr_len = hf_arrlen(arr_len, element_type, &result.error);
+  if (result.error != HF_ERR_NONE) return result;
+
+  // TODO: 
+  // allocation deep copy.
+    
   return result;
 } 
 
