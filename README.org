@@ -1,5 +1,6 @@
 * hf
 
+<<<<<<< HEAD
 hf is a lightweight, header-only C utility library designed to simplify generic
 data handling, array operations, and string manipulation. It aims to bring
 convenient, functional-style operations such as map, filter, reduce, and other
@@ -63,3 +64,16 @@ explore /docs for the in(s) and out(s) of the lib.
 5. hf_array type is array but whats inside this array?:
    (currently in process).
 
+=======
+hf is a lightweight, header-only C utility library designed to simplify generic data handling, array operations, and string manipulation. It aims to bring convenient, functional-style operations such as map, filter, reduce, and other common helper functions to C.
+
+The goal is to provide reusable utilities while keeping the library simple, portable, and easy to integrate into existing C projects.
+
+* Development
+
+See [[file:TODO.org][TODO.org]] for the implementation roadmap, planned features, and development progress.
+
+* Docs
+
+explore /docs for the in(s) and out(s) of the lib.
+>>>>>>> origin/main
