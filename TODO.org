@@ -1,0 +1,45 @@
+* HelperFns
+the following are the target based approach goals to be followed in the
+development for the said lib.
+
+** Core
+- [X] for_each: execute a function for every element.
+- [X] map: transform every element into another value.
+- [ ] filter: select elements (return elements) satisfying a condition.
+- [ ] reduce: accumulate teh elements into one (final) result.
+- [ ] find: find the first match element.
+- [ ] find_all: find all the occurrences of the match el along with their idx.
+- [ ] find_idx: find the index of matching element.
+- [ ] some: check weather at least one element matches.
+- [ ] every: check weather all el are a match.
+- [ ] at: returns the el at idx.
+- [ ] concat: returns the c `\0` terminated char*;
+- [ ] join: combines multiple arrays into one.
+
+** Arrays
+- [ ] reverse
+- [ ] rotate: rotates el left or right.
+- [ ] fill
+- [ ] copy
+- [ ] contains: case insensitive check if el exists.
+- [ ] unique: removes duplicate values.
+- [ ] slice: extract a portion of array (returns a new array).
+- [ ] swap: swaps two el (via idx).
+
+** Algorithms
+- [ ] min: smallest el.
+- [ ] max: largest el.
+- [ ] is_sorted: checks if array is sorted.
+- [ ] search: takes type of sort (binary_search ...).
+- [ ] lower_bound: first el. not smaller than value provided.
+- [ ] upper_bound: first el. grater than value.
+- [ ] sort: takes type of what sort to use.
+
+** string and math_s
+- [ ] trim: remove surrounding ' '.
+- [ ] split: split string into tokens (via separator).
+- [ ] join: combine string using delimiter.
+- [ ] starts_with: prefix.
+- [ ] ends_with: suffix.
+- [ ] to_upper:
+- [ ] to_lower:
