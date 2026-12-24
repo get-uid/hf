@@ -1,0 +1,12 @@
+.git/
+
+# Compiled binaries
+tests/bin/
+
+# Object files
+*.o
+*.a
+*.so
+
+# Editor backups
+*~

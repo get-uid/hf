@@ -1,0 +1,23 @@
+
+
+#+begin_src c
+  char const *msg = "hello";
+
+  // correct way to get the length of string for hf_string_new();
+  hf_string s_msg = hf_string_new(msg, strlen(msg));
+
+  // another way (but on character array).
+  char const ack[] = "world";n
+  hf_string s_ack = hf_string_new(ack, sizeof(ack) -1);
+
+  // recommended way (via the provided macro).
+  hf_string s_msg = HF_STRING_NEW(msg);
+
+
+
+  // Incorrect way ; DO NOT DO IT THIS WAY.
+  // sizeof returns pointer size not string len.
+  hf_string s_msg = hf_string_new(msg, sizeof(msg));
+
+
+#+end_src

@@ -1,0 +1,129 @@
+
+* Terms
+shallow copy: copy the pointer.
+deep copy: duplicate the actual value (address will be diffrent).
+
+* Ownership details
+** ~hf_string~
+1. initalized via: contructor ~hf_string_new()~.
+2. init varaible has memory: YES.
+3. Free memory: using ~hf_string_free()~.
+4. allows copying: deep copy - a new ~hf_string~ (needs to be freed).
+5. can be empty: YES (len == 0), signifies empty string ~""~.
+6. failure handling: via member ~hf_error~.
+
+*** supported types
+- char const *s;
+- char const *const s;
+- char *const s;
+- char *s;
+
+*** unsupported types
+- I8, I16, I32, I64, F32, F64,
+- UI8, UI16, UI32, UI64
+- hf_string, hf_string_view
+- hf_array
+- hf_any
+
+*** code structure
+#+begin_src c
+  typedef struct {
+    char *data;		// c character array.
+    size_t len;		// length of array.
+    hf_type type;	// type of array (for void* derefrence)
+    hf_error error;	// failure handling.
+  } hf_string;
+#+end_src
+
+*** lifecycle
+1. input data.
+2. hf_string_new();
+3. validate input data passed, and length.
+4. inside: allocate memory.
+5. inside: validate (memory)
+6. inside: copy input into allocated memory.
+7. return after adding '\0' and other details.
+8. use hf_string variable.
+9. hf_string_free(); // destroy|free owned memory.
+
+
+** ~hf_string_view~
+1. Initalized via: constructor ~hf_string_view_new()~.
+2. init valirbale has memory: NO.
+3. Free memory: no applicable. should use ~hf_type~ to stop freeing.
+4. allows copying: shallow copy. NO memory allocation.
+5. can be empty: YES (len == 0), signifies empty string ~""~.
+
+*** supported types
+- char const *s;
+- char const *const s;
+- char *const s;
+- char *s;
+
+*** unsupported types
+- I8, I16, I32, I64, F32, F64,
+- UI8, UI16, UI32, UI64
+- hf_string, hf_string_view
+- hf_array
+- hf_any   
+
+  
+*** code structure
+#+begin_src C
+  typedef struct {
+    char const *data;	// c character array.
+    size_t len;		// array len.
+    hf_type type;	// array type (used for void* derefrence).
+    hf_error error;	// failure handling.
+  }hf_string_view; 
+#+end_src
+
+** ~hf_array~
+1. Initalized via: constructor ~hf_array_new()~.
+2. init vairbale has memory: YES. the array creates and owns independent copies
+   of all supported input elements. It never frees the callers original data
+   which is passed as input.
+   ~hf_string_view~ is converted into ~hf_string~ for ownership.
+3. free memory: using ~hf_array_free()~. destroys all the owned elements, doesn't
+   free the external input data (passed data isn't freed).
+4. allows copying: YES, deep copy. a new ~hf_array~ (needs to be freed).
+5. can be empty: YES, (len == 0) signifies an empty array ~[]~.
+*** supported types:
+     - I8, UI8, I16, UI16, I32, UI32, I64, UI64.
+     - F32, F64.
+     - HF_STRING, HF_STRING_VIEW.
+
+*** NOT supported types:
+     - HF_ARRAY // nesting ins't allowed.
+
+*** code structure
+#+begin_src c
+  typedef struct {
+    void *data;			// the pointer to array.
+    size_t len;			// the length of data.
+    hf_type element_type;	// the type of data.
+    hf_type type;		// the type of this struct (for void* derefrence).
+    hf_error error;		// failure handling.
+  } hf_array;
+  
+#+end_src
+
+*** life cycle
+1. input data
+2. hf_array_new()
+3. inside: validate input and type
+4. inside: allocate element storage
+5. inside: copy/convert each element
+6. returned owned hf_array
+7. use hf_array varaible.
+8. hf_array_free() // destroy owned elements.
+9. free the input elements.
+
+** ~hf_any~
+   - is hidden in the implementation section.
+   - an internal implementation utility, which in no case should be used.
+   - initalized: no constructor none provided.
+   - memory: no memory allocation.
+   - copying: none.
+   - can be empty: is empty (no info avalable).
+

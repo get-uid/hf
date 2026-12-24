@@ -111,11 +111,11 @@ typedef struct hf_string_view {
   size_t len;
   hf_type type;
   hf_error error;
-};
+}  hf_string_view;
 
 hf_string_view hf_string_view_new(char const *data, size_t len);
 hf_string_view hf_string_to_view(hf_string const *s);
-char const *hf_string_view_to_cstr(hf_string_view *s);
+char const *hf_string_view_to_cstr(hf_string_view *s, hf_error *error);
 
 typedef struct {
   char const *data;
@@ -134,8 +134,7 @@ typedef struct {
   hf_error error;
 } hf_array;
 
-static inline size_t hf_arrlen(void *data, size_t total_len, hf_type type,
-			       hf_error *error);
+static inline size_t hf_arrlen(size_t total_len, hf_type type, hf_error *error);
 hf_array hf_array_new(void *data, size_t total, hf_type type);
 
 #define HF_ARRAY_NEW(a)						\
@@ -167,19 +166,16 @@ typedef struct hf_any_DO_NOT_USE__INTERNAL_API {
   hf_type type;		//4 bytes
   hf_type element_type; // 4 byte
   hf_error error;	// 4 byte
-};
+} hf_any_DO_NOT_USE__INTERNAL_API;
 
 hf_string_view hf_error_message(hf_error error_code) {
-  hf_string_view result;
+  hf_string_view result = {
+    .data = NULL,
+    .len = 0,
+    .error = HF_ERR_NONE,
+    .type = HF_ARRAY,
+  };
   const char* msg = NULL;
-  
-  // remember its hf_error not hf_type.
-  if (error_code >= HF_ERR_LEN) {
-    msg = "[HF_ERR_INVALID_TYPE] Unknown Error-code passed to hf_error_message.";
-    result = HF_STRING_VIEW_NEW(CSTR(msg));
-    result.error = HF_ERR_INVALID_TYPE;
-    return result;
-  }
   
   switch(error_code) {
   case HF_ERR_NONE: {
@@ -265,10 +261,17 @@ hf_string_view hf_error_message(hf_error error_code) {
     result.error = HF_ERR_STRING_READ_ONLY;
     return result;
   };
-  }
-}
 
-//TODO: code refactored to this point --- > start from here later.
+  case HF_ERR_LEN: {
+    msg = "[HF_ERR_INVALID_TYPE] Unknown Error-code passed to hf_error_message.";
+    result = HF_STRING_VIEW_NEW(CSTR(msg));
+    result.error = HF_ERR_INVALID_TYPE;
+    return result;
+  };
+    
+  }
+  return result; // will never reach here.
+}
 
 static inline bool hf_type_is_valid(hf_type t) {
   return ((t >= HF_STRING) && (t < HF_TYPE_LEN));
@@ -339,9 +342,11 @@ hf_string hf_string_new(char const *data, size_t len) {
     .len = 0,
     .type = HF_STRING,
   };
+
   
   if(!data && len == 0) {
-    output.error = HF_ERR_NULL_POINTER;
+    // allow NULL with len == 0;
+    output.error = HF_ERR_NONE;
     return output;
   }
 
@@ -370,6 +375,7 @@ hf_string hf_string_new(char const *data, size_t len) {
   return output;
 }
 
+
 hf_error hf_string_free(hf_string *s) {
   if(!s) return HF_ERR_NULL_PASSED;
   if(s->type == HF_STRING_VIEW) return HF_ERR_STRING_READ_ONLY;
@@ -390,11 +396,14 @@ hf_error hf_string_free(hf_string *s) {
   return HF_ERR_NONE;
 }
 
+/*
+// not decided when to use it (most likely remove it).
 hf_error hf_string_destroy(hf_string *s) {
   hf_error error = hf_string_free(s);
   free(s);
   return error;
 }
+*/
 
 hf_string hf_string_view_to_string(hf_string_view *s) {
   if(!s) return (hf_string) {
@@ -404,31 +413,35 @@ hf_string hf_string_view_to_string(hf_string_view *s) {
 }
 
 char const *hf_string_to_cstr(hf_string *s, hf_error *error) {
-  if (!s && (error != NULL)) {
-    *error = HF_ERR_NULL_PASSED;
-    return NULL;
+  if (!s) {
+    if (error) *error = HF_ERR_NULL_PASSED; // error:hf_error is optional.
+    else return NULL;
   }
   
-  if (!s->data && (error != NULL)) {
+  if (!s->data) {
+    if (error) *error = HF_ERR_NULL_POINTER; 
     s->error = HF_ERR_NULL_POINTER;
-    *error = HF_ERR_NULL_POINTER;
     return NULL;
   }
   
-  *error = HF_ERR_NONE;
+  if (error) *error = HF_ERR_NONE; 
   return s->data;
 }
 
+
 hf_string_view hf_string_view_new(char const *data, size_t len) {
-  if (!data && (len !=0)) return (hf_string_view) {
-      .data = NULL, .len = len, .type = HF_STRING_VIEW,
-      .error = HF_ERR_NULL_HAS_LEN
+  if ((data == NULL) && (len > 0)) return (hf_string_view) {
+      .data = NULL,
+      .len  = 0,
+      .type = HF_STRING_VIEW,
+      .error = HF_ERR_NULL_HAS_LEN,
     };
-  
+    
   return (hf_string_view) {
     .data = data, .len = len, .type = HF_STRING_VIEW, .error = HF_ERR_NONE
   };
 }
+
 
 hf_string_view hf_string_to_view(hf_string const *s) {
   if (!s) return (hf_string_view){
@@ -437,6 +450,7 @@ hf_string_view hf_string_to_view(hf_string const *s) {
   return hf_string_view_new(s->data, s->len);
 }
 
+//TODO: code refactored to this point --- > start from here later.
 char const *hf_string_view_to_cstr(hf_string_view *s, hf_error *error) {
   if (!error) return NULL;
 
@@ -470,8 +484,8 @@ char const *hf_string_view_to_cstr(hf_string_view *s, hf_error *error) {
 
 bool  hf_equal(void const *const a, void const *const b) {
   if (!a || !b) return false;
-  hf_any *passed_a = (hf_any*) a;
-  hf_any *passed_b = (hf_any*) b;
+  hf_any_DO_NOT_USE__INTERNAL_API *passed_a =(hf_any_DO_NOT_USE__INTERNAL_API*)a;
+  hf_any_DO_NOT_USE__INTERNAL_API *passed_b = (hf_any_DO_NOT_USE__INTERNAL_API*)b;
   
   if (passed_a->type != passed_b->type) return false;
   if (passed_a->len != passed_b->len) return false;
