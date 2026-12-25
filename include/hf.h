@@ -156,7 +156,7 @@ void *hf_filter(void *arr, hf_filter_cb fn);
 
 // ----------------------------------------------------------------------------
 
-#define HF_IMPLEMENTATION // temporarily put for syntax highlights
+ #define HF_IMPLEMENTATION // temporarily put for syntax highlights
 #ifdef HF_IMPLEMENTATION
 
 // internal implementation. DO NOT USE DIRECTLY!!!
@@ -341,24 +341,30 @@ hf_string hf_string_new(char const *data, size_t len) {
     .data = NULL,
     .len = 0,
     .type = HF_STRING,
+    .error = HF_ERR_NONE,
   };
 
-  
-  if(!data && len == 0) {
-    // allow NULL with len == 0;
-    output.error = HF_ERR_NONE;
+  // reject len which will overflow.
+  if (len == SIZE_MAX) {
+    output.error = HF_ERR_LEN_EXCEEDED;
     return output;
   }
 
-  if (!data && len != 0) {
+
+  // null is allowed only when len == 0;
+  if (!data) {
+    if (len == 0) return output;
+
     output.error = HF_ERR_NULL_HAS_LEN;
     return output;
   }
-  
-  if (len == SIZE_MAX) {
-    output.error = HF_ERR_LEN_EXCEEDED;
-    output.len = SIZE_MAX;
-    return output;
+
+
+  // actual string len. correct it if wrong.
+  size_t data_len = strlen(data);
+  if (data_len != len) {
+    output.error = HF_ERR_INVALID_LENGTH;
+    len = data_len;
   }
 
   char *copy = (char*) malloc(len +1);
@@ -367,11 +373,10 @@ hf_string hf_string_new(char const *data, size_t len) {
     return output;
   }
 
-  if (len > 0) memcpy(copy, data, len);
+  memcpy(copy, data, len);
   copy[len] = '\0';
   output.data = copy;
   output.len = len;
-  output.error = HF_ERR_NONE;
   return output;
 }
 
