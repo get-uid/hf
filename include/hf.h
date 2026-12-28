@@ -438,12 +438,22 @@ char const *hf_string_to_cstr(hf_string *s, hf_error *error) {
 
 hf_string_view hf_string_view_new(char const *data, size_t len) {
   if ((data == NULL) && (len > 0)) return (hf_string_view) {
+    .data = NULL,
+    .len  = 0,
+    .type = HF_STRING_VIEW,
+    .error = HF_ERR_NULL_HAS_LEN,
+  };
+
+  if (data == NULL) return (hf_string_view) {
       .data = NULL,
-      .len  = 0,
+      .len = 0,
       .type = HF_STRING_VIEW,
-      .error = HF_ERR_NULL_HAS_LEN,
+      .error = HF_ERR_NULL_PASSED,
     };
-    
+  
+
+
+  // borrow the data (form other object or its allocation).
   return (hf_string_view) {
     .data = data, .len = len, .type = HF_STRING_VIEW, .error = HF_ERR_NONE
   };
@@ -452,7 +462,7 @@ hf_string_view hf_string_view_new(char const *data, size_t len) {
 
 hf_string_view hf_string_to_view(hf_string const *s) {
   if (!s) return (hf_string_view){
-      .data = NULL, .len = 0, .type = HF_STRING_VIEW, .error = HF_ERR_NONE
+      .data = NULL, .len = 0, .type = HF_STRING_VIEW, .error = HF_ERR_NULL_PASSED
     };
   return hf_string_view_new(s->data, s->len);
 }
