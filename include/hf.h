@@ -345,15 +345,21 @@ hf_string hf_string_new(char const *data, size_t len) {
     .type = HF_STRING,
     .error = HF_ERR_NONE,
   };
-
+  
+  size_t data_len = strlen(data);
+  
   // reject len which will overflow.
   if (len == SIZE_MAX) {
-    output.error = HF_ERR_LEN_EXCEEDED;
-    return output;
+    if (data_len != len) {
+      output.error = HF_ERR_INVALID_LENGTH;
+      len = data_len; // fix incorrect length passed.
+    } else {
+      output.error = HF_ERR_LEN_EXCEEDED;
+      return output;
+    }
   }
 
-
-  // null is allowed only when len == 0;
+  // null is allowed only when length == 0;
   if (!data) {
     if (len == 0) return output;
 
@@ -363,7 +369,6 @@ hf_string hf_string_new(char const *data, size_t len) {
 
 
   // actual string len. correct it if wrong.
-  size_t data_len = strlen(data);
   if (data_len != len) {
     output.error = HF_ERR_INVALID_LENGTH;
     len = data_len;
@@ -437,26 +442,25 @@ char const *hf_string_to_cstr(hf_string *s, hf_error *error) {
 
 
 hf_string_view hf_string_view_new(char const *data, size_t len) {
-  if ((data == NULL) && (len > 0)) return (hf_string_view) {
-    .data = NULL,
-    .len  = 0,
-    .type = HF_STRING_VIEW,
-    .error = HF_ERR_NULL_HAS_LEN,
-  };
+  hf_string_view output = { .data = NULL, .len = 0, .type = HF_STRING_VIEW,
+			   .error = HF_ERR_NONE };
 
-  if (data == NULL) return (hf_string_view) {
-      .data = NULL,
-      .len = 0,
-      .type = HF_STRING_VIEW,
-      .error = HF_ERR_NULL_PASSED,
-    };
-  
+  if (data == NULL) {
+    output.error = (len == 0) ? HF_ERR_NULL_PASSED : HF_ERR_NULL_HAS_LEN;
+    return output;
+  }
 
+  size_t actual_len= strlen(data);
+  if (actual_len != len) len = actual_len; // overwrite length.
 
-  // borrow the data (form other object or its allocation).
-  return (hf_string_view) {
-    .data = data, .len = len, .type = HF_STRING_VIEW, .error = HF_ERR_NONE
-  };
+  if (len == SIZE_MAX) {
+    output.error = HF_ERR_LEN_EXCEEDED;
+    return output;
+  }
+
+  output.data = data;  // borrow the data (form other object or its allocation).
+  output.len = len;
+  return output;
 }
 
 
