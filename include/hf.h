@@ -102,7 +102,7 @@ typedef struct {
 
 hf_string hf_string_new(char const *data, size_t len);
 hf_error hf_string_free(hf_string *s);
-hf_error hf_string_destroy(hf_string *s);
+// hf_error hf_string_destroy(hf_string *s);
 hf_string hf_string_view_to_string(hf_string_view *s);
 char const *hf_string_to_cstr(hf_string *s, hf_error *error);
 
