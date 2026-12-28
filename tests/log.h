@@ -17,4 +17,8 @@
     } \
 } while (0)
 
+
+#define tst(x) TEST_ASSERT(x)
+#define run(x) RUN_TEST(x)
+
 #endif

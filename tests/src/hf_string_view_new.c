@@ -7,9 +7,6 @@
 #include <string.h>
 #include <stdbool.h>
 
-#define tst(x) TEST_ASSERT(x)
-#define run(x) RUN_TEST(x)
-#define info(x) TEST_SUMMARY(x);
 
 bool pass_null_with_len0(void) {
   char const *s = NULL;
@@ -52,7 +49,6 @@ int main (void) {
   run(string_with_len_mismatch);
   run(pass_null_with_len_nonzero);
   run(size_max);
-
   printf("ALL TESTS PASSED.");
   return 0;
 }

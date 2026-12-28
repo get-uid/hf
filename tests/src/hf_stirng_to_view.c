@@ -7,9 +7,6 @@
 #include <string.h>
 #include <stdbool.h>
 
-#define tst(x) TEST_ASSERT(x)
-#define run(x) RUN_TEST(x)
-#define info(x) TEST_SUMMARY(x);
 
 
 bool compare_original_new_data(void) {

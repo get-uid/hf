@@ -7,10 +7,6 @@
 #include <string.h>
 #include <stdbool.h>
 
-#define tst(x) TEST_ASSERT(x)
-#define run(x) RUN_TEST(x)
-#define info(x) TEST_SUMMARY(x);
-
 bool null_string_with_length_non_zero(void) {
     char const *s = NULL;
     hf_string ss = hf_string_new(s, 11);

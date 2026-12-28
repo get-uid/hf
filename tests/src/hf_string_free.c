@@ -7,10 +7,6 @@
 #include <string.h>
 #include <stdbool.h>
 
-#define tst(x) TEST_ASSERT(x)
-#define run(x) RUN_TEST(x)
-#define info(x) TEST_SUMMARY(x);
-
 bool create_and_free_string(void) {
     char const *s = "hello world";
     hf_string ss = hf_string_new(s, strlen(s));
