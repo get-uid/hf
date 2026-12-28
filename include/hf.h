@@ -122,8 +122,10 @@ typedef struct {
   size_t len;
 } hf_cstr;
 
-#define CSTR(s) ((hf_cstr){ .data = (s), .len = strlen(s) })
-#define HF_STRING_NEW(s) hf_string_new((s).data, (s).len)
+#define CSTR(s) ((hf_cstr){ .data = (s), .len = (s) ? strlen(s) : 0 })
+#define HF_S_N(s) hf_string_new((s).data, (s).len)
+#define HF_STRING_NEW(s) HF_S_N(CSTR(s))
+ 
 #define HF_STRING_VIEW_NEW(s) hf_string_view_new((s).data, (s).len)
 
 typedef struct {
