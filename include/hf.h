@@ -345,35 +345,20 @@ hf_string hf_string_new(char const *data, size_t len) {
     .type = HF_STRING,
     .error = HF_ERR_NONE,
   };
-  
-  size_t data_len = strlen(data);
+  if (data == NULL) {
+    output.error = (len == 0) ? HF_ERR_NULL_PASSED : HF_ERR_NULL_HAS_LEN;
+    return output;
+  }
+    
+  size_t actual_len = strlen(data); // overwrite the Len.
+  if (actual_len != len) len = actual_len;
   
   // reject len which will overflow.
   if (len == SIZE_MAX) {
-    if (data_len != len) {
-      output.error = HF_ERR_INVALID_LENGTH;
-      len = data_len; // fix incorrect length passed.
-    } else {
       output.error = HF_ERR_LEN_EXCEEDED;
       return output;
-    }
   }
-
-  // null is allowed only when length == 0;
-  if (!data) {
-    if (len == 0) return output;
-
-    output.error = HF_ERR_NULL_HAS_LEN;
-    return output;
-  }
-
-
-  // actual string len. correct it if wrong.
-  if (data_len != len) {
-    output.error = HF_ERR_INVALID_LENGTH;
-    len = data_len;
-  }
-
+  
   char *copy = (char*) malloc(len +1);
   if (!copy) {
     output.error = HF_ERR_MALLOC_FAILED;
