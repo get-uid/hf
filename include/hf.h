@@ -403,9 +403,14 @@ hf_error hf_string_destroy(hf_string *s) {
 */
 
 hf_string hf_string_view_to_string(hf_string_view *s) {
-  if(!s) return (hf_string) {
-      .data = NULL, .len = 0, .type = HF_STRING, .error = HF_ERR_NULL_PASSED
-    };
+  hf_string output = {
+    .data = NULL, .len = 0, .type = HF_STRING, .error = HF_ERR_NULL_PASSED
+  };
+  if(!s) return output;
+  if (s->type != HF_STRING_VIEW) {
+    output.error = HF_ERR_INVALID_TYPE;
+    return output;
+  }
   return hf_string_new(s->data, s->len);
 }
 
