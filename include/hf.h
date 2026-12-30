@@ -81,6 +81,7 @@ hfsv hfsv_new_n(char const *s, size_t len);
 static inline hfsv hfsv_new(char const *s);
 size_t hfsv_len(hfsv const *sv);
 char const *hfsv_data(hfsv const *sv);
+hfsv hfsv_borrow(const hfs *const s);
 
 
 
@@ -173,5 +174,10 @@ char const *hfsv_data(hfsv const *sv) {
   return sv->_private_do_no_use_directly__use_getter_instead_XD.data;
 }
 
-
+hfsv hfsv_borrow(hfs const *const s) {
+  if (!s) return hfsv_new_n(NULL, 0);
+  hfsv out = hfsv_new_n(s->data, s->len);
+  out._private_do_no_use_directly__use_getter_instead_XD.src = s;
+  return out;
+}
 #endif /* HF_IMPLEMENTATION */
