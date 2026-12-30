@@ -62,7 +62,7 @@ typedef struct {
   size_t len;
 } hfs;
 
-hfs hfs_new_len(char const *s, size_t len);
+hfs hfs_new_n(char const *s, size_t len);
 static inline hfs hfs_new(char const *s);
 
 hferr hfs_free(hfs *s);
@@ -77,7 +77,7 @@ typedef struct {
   } _private_do_no_use_directly__use_getter_instead_XD;
 } hfsv;
 
-hfsv hfsv_new_len(char const *s, size_t len);
+hfsv hfsv_new_n(char const *s, size_t len);
 static inline hfsv hfsv_new(char const *s);
 size_t hfsv_len(hfsv const *sv);
 char const *hfsv_data(hfsv const *sv);
@@ -88,7 +88,7 @@ char const *hfsv_data(hfsv const *sv);
 // ----------------------------------------------------------------------------
 #ifdef HF_IMPLEMENTATION
 
-hfs hfs_new_len(char const *s, size_t len) {
+hfs hfs_new_n(char const *s, size_t len) {
   hfs out = {.type = HF_S, .error = HF_ERR_NONE, .data = NULL, .len = 0 };
   if(!s) {
     out.error = (len == 0) ? HF_ERR_NULL_INPUT : HF_ERR_LEN_NON_ZERO;
@@ -115,7 +115,7 @@ hfs hfs_new_len(char const *s, size_t len) {
 
 static inline hfs hfs_new(char const *s)
 {
-    return hfs_new_len(s, s ? strlen(s) : 0);
+    return hfs_new_n(s, s ? strlen(s) : 0);
 }
 
 
@@ -135,7 +135,7 @@ hferr hfs_free(hfs *s) {
 
 
 
-hfsv hfsv_new_len(char const *s, size_t len) {
+hfsv hfsv_new_n(char const *s, size_t len) {
   hfsv out = {.type = HF_SV, .error = HF_ERR_NONE};
   if (!s) {
     out.error = (len == 0) ?  HF_ERR_NULL_INPUT : HF_ERR_LEN_NON_ZERO;
@@ -153,7 +153,7 @@ hfsv hfsv_new_len(char const *s, size_t len) {
 
 static inline hfsv hfsv_new(char const *s)
 {
-    return hfsv_new_len(s, s ? strlen(s) : 0);
+    return hfsv_new_n(s, s ? strlen(s) : 0);
 }
 
 size_t hfsv_len(hfsv const *sv) {

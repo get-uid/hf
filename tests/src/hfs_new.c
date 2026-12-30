@@ -12,7 +12,7 @@ bool test_data_valid_len_invalid(void);
 
 bool test_create(void) {
   char const *c = "hello world";
-  hfs s = hfs_new_len(c, strlen(c));
+  hfs s = hfs_new_n(c, strlen(c));
   tst(s.data != NULL);
   tst(s.len != 0);
   tst(s.error == HF_ERR_NONE);
@@ -26,28 +26,28 @@ bool test_create_using_macro(void) {
   return true;
 }
 bool test_data_null_len_zero(void) {
-  hfs s = hfs_new_len(NULL, 0);
+  hfs s = hfs_new_n(NULL, 0);
   tst(s.data == NULL);
   tst(s.len == 0);
   tst(s.error == HF_ERR_NULL_INPUT);
   return true;
 }
 bool test_data_null_len_non_zero(void) {
-  hfs s = hfs_new_len(NULL, 11);
+  hfs s = hfs_new_n(NULL, 11);
   tst(s.data == NULL);
   tst(s.len == 0);
   tst(s.error == HF_ERR_LEN_NON_ZERO);
   return true;
 }
 bool test_data_empty_len_zero(void) {
-  hfs s = hfs_new_len("", 0);
+  hfs s = hfs_new_n("", 0);
   tst(strcmp(s.data, "") == 0);
   tst(s.len == 0);
   tst(s.error == HF_ERR_NONE);
   return true;
 }
 bool test_data_empty_len_invalid(void) {
-  hfs s = hfs_new_len("", 11);
+  hfs s = hfs_new_n("", 11);
   tst(strcmp(s.data,"") == 0);
   tst(s.len != 0); // trust that len passed is correct.
   tst(s.error == HF_ERR_NONE);
@@ -55,7 +55,7 @@ bool test_data_empty_len_invalid(void) {
 }
 
 bool test_data_valid_len_invalid(void) {
-  hfs s = hfs_new_len("hello", 11);
+  hfs s = hfs_new_n("hello", 11);
   tst(s.data != NULL);
   tst(strcmp(s.data, "hello") == 0);
   tst(s.len == 11);
