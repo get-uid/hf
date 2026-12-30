@@ -115,7 +115,7 @@ hfs hfs_new_len(char const *s, size_t len) {
 
 static inline hfs hfs_new(char const *s)
 {
-    return hfs_new(s, s ? strlen(s) : 0);
+    return hfs_new_len(s, s ? strlen(s) : 0);
 }
 
 
@@ -153,13 +153,13 @@ hfsv hfsv_new_len(char const *s, size_t len) {
 
 static inline hfsv hfsv_new(char const *s)
 {
-    return hfsv_new(s, s ? strlen(s) : 0);
+    return hfsv_new_len(s, s ? strlen(s) : 0);
 }
 
 size_t hfsv_len(hfsv const *sv) {
   if (!sv) return 0;
 
-  hfs *heap_src = sv->_private_do_no_use_directly__use_getter_instead_XD.src;
+  hfs const *heap_src = sv->_private_do_no_use_directly__use_getter_instead_XD.src;
   if (heap_src) return heap_src->len;  // if (heap source) return its length.
   
   return sv->_private_do_no_use_directly__use_getter_instead_XD.len;
@@ -167,9 +167,8 @@ size_t hfsv_len(hfsv const *sv) {
 
 char const *hfsv_data(hfsv const *sv) {
   if (!sv) return NULL;
-
-  hfs *heap_src = sv->_private_do_no_use_directly__use_getter_instead_XD.src;
-  if (heap_src) return heap_src->data;
+  if (sv->_private_do_no_use_directly__use_getter_instead_XD.src) 
+    return sv->_private_do_no_use_directly__use_getter_instead_XD.src->data;
 
   return sv->_private_do_no_use_directly__use_getter_instead_XD.data;
 }

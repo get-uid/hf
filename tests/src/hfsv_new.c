@@ -25,7 +25,7 @@ bool test_create_using_macro(void) {
   hfsv sv = hfsv_new("hello world");
   tst(hfsv_data(&sv) != NULL);
   tst(hfsv_len(&sv) == strlen("hello world"));
-  tst(sv.error == HF_ER_NONE);
+  tst(sv.error == HF_ERR_NONE);
   return true;
 }
 bool test_data_null_len_zero(void) {
@@ -50,9 +50,11 @@ bool test_data_empty_len_zero(void) {
   return true;
 }
 
-// TODO: start from here tomorrow.
 bool test_data_valid_len_invalid(void) {
-  hfsv sv = hfsv_new_len();
+  hfsv sv = hfsv_new_len("hello", 11);
+  tst(hfsv_len(&sv) == 11);
+  tst(strcmp(hfsv_data(&sv), "hello") == 0);
+  tst(sv.error == HF_ERR_NONE);
   return true;
 }
 
