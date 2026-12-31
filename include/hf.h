@@ -27,8 +27,11 @@ typedef enum {
   HF_ERR_ARR_SIZE_NON_ZERO,    // array size passed non-zero (should be zero).
   // memory errors
   HF_ERR_MALLOC_FAILED,
+  
+  HF_ERR_INVALID_LENGTH,       // length is incompatible with the specified type.
+  HF_ERR_INVALID_SIZE,         // calculated or provided size is invalid.
 
-  HF_ERR_LEN,
+  HF_ERR_BOUNDARY__VALID_ERROR_LIMIT
 } hfe;
 
 
