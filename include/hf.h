@@ -94,6 +94,16 @@ char const *hfsv_data(hfsv const *sv);
 hfsv hfsv_borrow(const hfs *const s);
 
 
+typedef struct {
+  hft type;
+  hft el_type;
+  hfe error;
+  void *data;
+  size_t arr_size;
+} hfa;
+
+hfa hfa_new(void *data, size_t arr_len, hft el_type);
+size_t hfa_len(size_t total_size, hft data_holding, hfe *e);
 
 #endif /* HF_H */
 // ----------------------------------------------------------------------------
@@ -236,4 +246,68 @@ hfsv hfsv_borrow(hfs const *const s) {
   out._private_do_no_use_directly__use_getter_instead_XD.src = s;
   return out;
 }
+
+hfa hfa_new(void *data, size_t arr_size, hft el_type) {
+  hfa out = {
+    .type = HF_ARRAY, .el_type = HF_TYP_INVALID, .data = NULL, .arr_size = 0 };
+
+  if (!hft_is_valid(el_type) || !hft_is_numeric(el_type)) {
+    out.error = HF_ERR_INVALID_TYPE;
+    return out;
+  }
+  if (!data) {
+    out.error = (arr_size == 0) ? HF_ERR_NULL_INPUT : HF_ERR_ARR_SIZE_NON_ZERO;
+    return out;
+  }
+  out.el_type = el_type;
+  out.arr_len = hfa_len(arr_size, el_type, &out.error);
+  if (out.error != HF_ERR_NONE) return out;
+
+  size_t el_size = hft_size(el_type, &out.error);
+  if (out.error != HF_ERR_NONE) return out;
+  if (out.arr_len > SIZE_MAX / el_size) {
+    out.error = HF_ERR_INVALID_LENGTH;
+    return out;
+  }
+  
+  size_t bytes = out.arr_len * el_size;
+  void *copy = (void*) malloc(bytes);
+  if (!copy) {
+    out.error = HF_ERR_MALLOC_FAILED;
+    return out;
+  }
+
+  memcpy(copy, data, bytes);
+  out.data = copy;
+  return out;
+}
+
+size_t hfa_len(size_t total_size, hft of_type, hfe *e) {
+  if (total_size == 0) {
+    if (e) *e = HF_ERR_NONE;
+    return 0;
+  }
+
+  if(!hft_is_valid(of_type)) {
+    if (e) *e = HF_ERR_INVALID_TYPE;
+    return 0;
+  }
+
+  if(e && *e != HF_ERR_NONE) return 0;
+  
+  size_t el_size = hft_size(of_type, e);
+  if (el_size == 0) {
+    if (e) *e = HF_ERR_INVALID_SIZE;
+    return 0;
+  }
+  if (total_size % el_size != 0) {
+    *e = HF_ERR_INVALID_LENGTH;
+    return 0;
+  }
+
+  return total_size / el_size;
+}
+
+
+
 #endif /* HF_IMPLEMENTATION */
