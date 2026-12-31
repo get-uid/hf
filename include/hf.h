@@ -53,6 +53,7 @@ typedef enum {
   
   HF_TYP_A,		// container
 
+  HF_TYP_INVALID,	// data is invalid. type can't be decided.
   HF_TYP_LEN,
 } hft;
 
