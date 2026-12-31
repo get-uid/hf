@@ -57,6 +57,10 @@ typedef enum {
   HF_TYP_LEN,
 } hft;
 
+static inline bool hft_is_valid(hft t);
+static inline bool hft_is_numeric(hft t);
+size_t hft_size(hft t, hfe e);
+static inline hft hft_is(void const *ptr);
 
 typedef struct {
   hft type;
@@ -91,6 +95,52 @@ hfsv hfsv_borrow(const hfs *const s);
 #endif /* HF_H */
 // ----------------------------------------------------------------------------
 #ifdef HF_IMPLEMENTATION
+
+
+static inline bool hft_is_valid(hft t) {
+  return (t >= HF_S && t < HF_TYP_INVALID);
+}
+
+static inline bool hf_type_is_numeric(hf_type t) {
+  return ((t >= HF_I8) && (t <= HF_F64));
+}
+
+size_t hft_size(hft t, hfe *e) {
+  if (!hft_is_valid(t)) {
+    if (e) *e = HF_ERR_INVALID_TYPE;
+    return 0;
+  }
+  
+  switch(t) {
+  case HF_TYP_I8:	return sizeof(int8_t);
+  case HF_TYP_I16:	return sizeof(int16_t);
+  case HF_TYP_I32:	return sizeof(int32_t);
+  case HF_TYP_I64:	return sizeof(int64_t);
+    
+  case HF_TYP_UI8:	return sizeof(uint8_t);
+  case HF_TYP_UI16:	return sizeof(uint16_t);
+  case HF_TYP_UI32:	return sizeof(uint32_t);
+  case HF_TYP_UI64:	return sizeof(uint64_t);
+    
+  case HF_TYP_F32:	return sizeof(float);
+  case HF_TYP_F64:	return sizeof(double);
+    
+  case HF_TYP_S:	// return sizeof(hfs);
+  case HF_TYP_SV:	// return sizeof(hfsv);
+  case HF_TYP_A:	// return sizeof(hfa);
+    
+  case HF_TYP_INVALID:
+  case HF_TYP_LEN:	return 0;
+  default:
+    if (e) *e  = HF_ERR_UNSUPPORTED_TYPE;
+    return 0;
+  }
+}
+
+static inline hft hft_is(void const *ptr) {
+  return *(hft const*) ptr;
+}
+
 
 hfs hfs_new_n(char const *s, size_t len) {
   hfs out = {.type = HF_S, .error = HF_ERR_NONE, .data = NULL, .len = 0 };
