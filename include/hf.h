@@ -23,7 +23,8 @@ typedef enum {
   HF_ERR_LEN_IS_ZERO,		// the length is zero (shouldn't be)
   HF_ERR_LEN_EXCEEDED,		// length is overflowing size_t i.e (SIZE_MAX)
   HF_ERR_LEN_NON_ZERO,		// length is Not zero (should be zero)
-  
+
+  HF_ERR_ARR_SIZE_NON_ZERO,    // array size passed non-zero (should be zero).
   // memory errors
   HF_ERR_MALLOC_FAILED,
 
