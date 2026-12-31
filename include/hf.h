@@ -28,36 +28,37 @@ typedef enum {
   HF_ERR_MALLOC_FAILED,
 
   HF_ERR_LEN,
-} hferr;
+} hfe;
 
 
 typedef enum {
-  HF_S = 0,	// hf_string
-  HF_SV,	// hf_string_view
+  HF_TYP_S = 0,		// hfs
+  HF_TYP_SV,		// hfsv
 
   
-  HF_I8,	// int8_t
-  HF_I16,	// int16_t
-  HF_I32,	// int32_t
-  HF_I64,	// int64_t ~= ssize_t
+  HF_TYP_I8,		// int8_t
+  HF_TYP_I16,		// int16_t
+  HF_TYP_I32,		// int32_t
+  HF_TYP_I64,		// int64_t ~= ssize_t
 
-  HF_UI8,	// uint18_t
-  HF_UI16,	// uint16_t
-  HF_UI32,	// uint32_t
-  HF_UI64,	// uint64_t ~= size_t
+  HF_TYP_UI8,		// uint18_t
+  HF_TYP_UI16,		// uint16_t
+  HF_TYP_UI32,		// uint32_t
+  HF_TYP_UI64,		// uint64_t ~= size_t
 
-  HF_F32,	// float
-  HF_F64,	// double
+  HF_TYP_F32,		// float
+  HF_TYP_F64,		// double
 
   
-  HF_ARRAY,	// container
-  
-  HF_TYPE_LEN,
-} hftype;
+  HF_TYP_A,		// container
+
+  HF_TYP_LEN,
+} hft;
+
 
 typedef struct {
-  hftype type;
-  hferr error;
+  hft type;
+  hfe error;
   char *data;
   size_t len;
 } hfs;
@@ -65,11 +66,11 @@ typedef struct {
 hfs hfs_new_n(char const *s, size_t len);
 static inline hfs hfs_new(char const *s);
 
-hferr hfs_free(hfs *s);
+hfe hfs_free(hfs *s);
 
 typedef struct {
-  hftype type;
-  hferr error;
+  hft type;
+  hfe error;
   struct {
     char const *data;
     size_t len;
@@ -121,7 +122,7 @@ static inline hfs hfs_new(char const *s)
 
 
 
-hferr hfs_free(hfs *s) {
+hfe hfs_free(hfs *s) {
   if (!s) return HF_ERR_NULL_INPUT;
   if(s->type != HF_S) return HF_ERR_UNSUPPORTED_TYPE;
   if(!s->data) {
