@@ -57,6 +57,7 @@ typedef enum {
   HF_TYPE_A,		// container
 
   HF_TYPE_INVALID,	// data is invalid. type can't be decided.
+  HF_TYPE_BOUNDARY__VALID_TYPE_LIMIT
 } hft;
 
 static inline bool hft_is_valid(hft t);
@@ -141,6 +142,7 @@ size_t hft_size(hft t, hfe *e) {
   case HF_TYPE_A:	// return sizeof(hfa);
     
   case HF_TYPE_INVALID:
+  case HF_TYPE_BOUNDARY__VALID_TYPE_LIMIT:	return 0;
   default:
     if (e) *e  = HF_ERR_UNSUPPORTED_TYPE;
     return 0;
