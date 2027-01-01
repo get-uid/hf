@@ -104,7 +104,7 @@ typedef struct {
 
 hfa hfa_new(void *data, size_t arr_len, hft el_type);
 size_t hfa_len(size_t total_size, hft data_holding, hfe *e);
-
+#define hfa_data(hfa_arr, data_type) ((data_type*)(hfa_arr).data)
 #endif /* HF_H */
 // ----------------------------------------------------------------------------
 #ifdef HF_IMPLEMENTATION
