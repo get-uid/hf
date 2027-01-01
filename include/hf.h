@@ -105,6 +105,7 @@ typedef struct {
 hfa hfa_new(void *data, size_t arr_len, hft el_type);
 size_t hfa_len(size_t total_size, hft data_holding, hfe *e);
 #define hfa_data(hfa_arr, data_type) ((data_type*)(hfa_arr).data)
+hfe hfa_free(hfa *a);
 #endif /* HF_H */
 // ----------------------------------------------------------------------------
 #ifdef HF_IMPLEMENTATION
@@ -308,5 +309,22 @@ size_t hfa_len(size_t total_size, hft of_type, hfe *e) {
 }
 
 
+hfe hfa_free(hfa *a) {
+  if (!a) return HF_ERR_NULL_INPUT;
+  if (a->type != HF_TYPE_A) return HF_ERR_UNSUPPORTED_TYPE;
+  if (a->el_type == HF_TYPE_INVALID) return HF_ERR_INVALID_TYPE;
+  if(!a->data) {
+    a->el_type = HF_TYPE_INVALID;
+    a->error = HF_ERR_NONE;
+    a->len = 0;
+    return HF_ERR_NONE;
+  }
+  free(a->data);
+  *a = (hfa){
+    .type = a->type, .el_type = HF_TYPE_INVALID, .error = HF_ERR_NONE,
+    .data = NULL, .len = 0,
+  };
+  return HF_ERR_NONE;
+}
 
 #endif /* HF_IMPLEMENTATION */
