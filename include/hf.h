@@ -62,7 +62,7 @@ typedef enum {
 
 static inline bool hft_is_valid(hft t);
 static inline bool hft_is_numeric(hft t);
-size_t hft_size(hft t, hfe e);
+size_t hft_size(hft t, hfe *e);
 static inline hft hft_is(void const *ptr);
 
 typedef struct {
