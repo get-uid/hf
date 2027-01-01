@@ -36,28 +36,27 @@ typedef enum {
 
 
 typedef enum {
-  HF_TYP_S = 0,		// hfs
-  HF_TYP_SV,		// hfsv
+  HF_TYPE_S = 0,		// hfs
+  HF_TYPE_SV,		// hfsv
 
   
-  HF_TYP_I8,		// int8_t
-  HF_TYP_I16,		// int16_t
-  HF_TYP_I32,		// int32_t
-  HF_TYP_I64,		// int64_t ~= ssize_t
+  HF_TYPE_I8,		// int8_t
+  HF_TYPE_I16,		// int16_t
+  HF_TYPE_I32,		// int32_t
+  HF_TYPE_I64,		// int64_t ~= ssize_t
 
-  HF_TYP_UI8,		// uint18_t
-  HF_TYP_UI16,		// uint16_t
-  HF_TYP_UI32,		// uint32_t
-  HF_TYP_UI64,		// uint64_t ~= size_t
+  HF_TYPE_UI8,		// uint18_t
+  HF_TYPE_UI16,		// uint16_t
+  HF_TYPE_UI32,		// uint32_t
+  HF_TYPE_UI64,		// uint64_t ~= size_t
 
-  HF_TYP_F32,		// float
-  HF_TYP_F64,		// double
+  HF_TYPE_F32,		// float
+  HF_TYPE_F64,		// double
 
   
-  HF_TYP_A,		// container
+  HF_TYPE_A,		// container
 
-  HF_TYP_INVALID,	// data is invalid. type can't be decided.
-  HF_TYP_LEN,
+  HF_TYPE_INVALID,	// data is invalid. type can't be decided.
 } hft;
 
 static inline bool hft_is_valid(hft t);
@@ -111,10 +110,10 @@ size_t hfa_len(size_t total_size, hft data_holding, hfe *e);
 
 
 static inline bool hft_is_valid(hft t) {
-  return (t >= HF_TYP_S && t < HF_TYP_INVALID);
+  return (t >= HF_TYPE_S && t < HF_TYPE_INVALID);
 }
 static inline bool hft_is_numeric(hft t) {
-  return ((t >= HF_TYP_I8) && (t <= HF_TYP_F64));
+  return ((t >= HF_TYPE_I8) && (t <= HF_TYPE_F64));
 }
 
 size_t hft_size(hft t, hfe *e) {
@@ -124,25 +123,24 @@ size_t hft_size(hft t, hfe *e) {
   }
   
   switch(t) {
-  case HF_TYP_I8:	return sizeof(int8_t);
-  case HF_TYP_I16:	return sizeof(int16_t);
-  case HF_TYP_I32:	return sizeof(int32_t);
-  case HF_TYP_I64:	return sizeof(int64_t);
+  case HF_TYPE_I8:	return sizeof(int8_t);
+  case HF_TYPE_I16:	return sizeof(int16_t);
+  case HF_TYPE_I32:	return sizeof(int32_t);
+  case HF_TYPE_I64:	return sizeof(int64_t);
     
-  case HF_TYP_UI8:	return sizeof(uint8_t);
-  case HF_TYP_UI16:	return sizeof(uint16_t);
-  case HF_TYP_UI32:	return sizeof(uint32_t);
-  case HF_TYP_UI64:	return sizeof(uint64_t);
+  case HF_TYPE_UI8:	return sizeof(uint8_t);
+  case HF_TYPE_UI16:	return sizeof(uint16_t);
+  case HF_TYPE_UI32:	return sizeof(uint32_t);
+  case HF_TYPE_UI64:	return sizeof(uint64_t);
     
-  case HF_TYP_F32:	return sizeof(float);
-  case HF_TYP_F64:	return sizeof(double);
+  case HF_TYPE_F32:	return sizeof(float);
+  case HF_TYPE_F64:	return sizeof(double);
     
-  case HF_TYP_S:	// return sizeof(hfs);
-  case HF_TYP_SV:	// return sizeof(hfsv);
-  case HF_TYP_A:	// return sizeof(hfa);
+  case HF_TYPE_S:	// return sizeof(hfs);
+  case HF_TYPE_SV:	// return sizeof(hfsv);
+  case HF_TYPE_A:	// return sizeof(hfa);
     
-  case HF_TYP_INVALID:
-  case HF_TYP_LEN:	return 0;
+  case HF_TYPE_INVALID:
   default:
     if (e) *e  = HF_ERR_UNSUPPORTED_TYPE;
     return 0;
@@ -155,7 +153,7 @@ static inline hft hft_is(void const *ptr) {
 
 
 hfs hfs_new_n(char const *s, size_t len) {
-  hfs out = {.type = HF_TYP_S, .error = HF_ERR_NONE, .data = NULL, .len = 0 };
+  hfs out = {.type = HF_TYPE_S, .error = HF_ERR_NONE, .data = NULL, .len = 0 };
   if(!s) {
     out.error = (len == 0) ? HF_ERR_NULL_INPUT : HF_ERR_LEN_NON_ZERO;
     return out;
@@ -188,7 +186,7 @@ static inline hfs hfs_new(char const *s)
 
 hfe hfs_free(hfs *s) {
   if (!s) return HF_ERR_NULL_INPUT;
-  if(s->type != HF_TYP_S) return HF_ERR_UNSUPPORTED_TYPE;
+  if(s->type != HF_TYPE_S) return HF_ERR_UNSUPPORTED_TYPE;
   if(!s->data) {
     s->error = HF_ERR_NONE;
     s->len = 0;
@@ -202,7 +200,7 @@ hfe hfs_free(hfs *s) {
 
 
 hfsv hfsv_new_n(char const *s, size_t len) {
-  hfsv out = {.type = HF_TYP_SV, .error = HF_ERR_NONE};
+  hfsv out = {.type = HF_TYPE_SV, .error = HF_ERR_NONE};
   if (!s) {
     out.error = (len == 0) ?  HF_ERR_NULL_INPUT : HF_ERR_LEN_NON_ZERO;
     return out;
@@ -248,7 +246,7 @@ hfsv hfsv_borrow(hfs const *const s) {
 
 hfa hfa_new(void *data, size_t arr_size, hft el_type) {
   hfa out = {
-    .type = HF_TYP_A, .el_type = HF_TYP_INVALID, .data = NULL, .len = 0 };
+    .type = HF_TYPE_A, .el_type = HF_TYPE_INVALID, .data = NULL, .len = 0 };
 
   if (!hft_is_valid(el_type) || !hft_is_numeric(el_type)) {
     out.error = HF_ERR_INVALID_TYPE;

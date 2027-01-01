@@ -4,9 +4,9 @@
 
 bool test_create_int8_arr(void) {
   int8_t arr[] = {11, 22, 33, 44, 55};
-  hfa a = hfa_new(&arr, sizeof(arr), HF_TYP_I8);
-  tst(a.type == HF_TYP_A);
-  tst(a.el_type == HF_TYP_I8);
+  hfa a = hfa_new(&arr, sizeof(arr), HF_TYPE_I8);
+  tst(a.type == HF_TYPE_A);
+  tst(a.el_type == HF_TYPE_I8);
   tst(a.error == HF_ERR_NONE);
   tst(memcmp(arr, a.data, a.len) == 0);
   tst(a.data != &arr); // memory address different.
