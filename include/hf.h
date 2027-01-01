@@ -111,11 +111,10 @@ size_t hfa_len(size_t total_size, hft data_holding, hfe *e);
 
 
 static inline bool hft_is_valid(hft t) {
-  return (t >= HF_S && t < HF_TYP_INVALID);
+  return (t >= HF_TYP_S && t < HF_TYP_INVALID);
 }
-
-static inline bool hf_type_is_numeric(hf_type t) {
-  return ((t >= HF_I8) && (t <= HF_F64));
+static inline bool hft_is_numeric(hft t) {
+  return ((t >= HF_TYP_I8) && (t <= HF_TYP_F64));
 }
 
 size_t hft_size(hft t, hfe *e) {
@@ -156,7 +155,7 @@ static inline hft hft_is(void const *ptr) {
 
 
 hfs hfs_new_n(char const *s, size_t len) {
-  hfs out = {.type = HF_S, .error = HF_ERR_NONE, .data = NULL, .len = 0 };
+  hfs out = {.type = HF_TYP_S, .error = HF_ERR_NONE, .data = NULL, .len = 0 };
   if(!s) {
     out.error = (len == 0) ? HF_ERR_NULL_INPUT : HF_ERR_LEN_NON_ZERO;
     return out;
@@ -189,7 +188,7 @@ static inline hfs hfs_new(char const *s)
 
 hfe hfs_free(hfs *s) {
   if (!s) return HF_ERR_NULL_INPUT;
-  if(s->type != HF_S) return HF_ERR_UNSUPPORTED_TYPE;
+  if(s->type != HF_TYP_S) return HF_ERR_UNSUPPORTED_TYPE;
   if(!s->data) {
     s->error = HF_ERR_NONE;
     s->len = 0;
@@ -203,7 +202,7 @@ hfe hfs_free(hfs *s) {
 
 
 hfsv hfsv_new_n(char const *s, size_t len) {
-  hfsv out = {.type = HF_SV, .error = HF_ERR_NONE};
+  hfsv out = {.type = HF_TYP_SV, .error = HF_ERR_NONE};
   if (!s) {
     out.error = (len == 0) ?  HF_ERR_NULL_INPUT : HF_ERR_LEN_NON_ZERO;
     return out;
@@ -249,7 +248,7 @@ hfsv hfsv_borrow(hfs const *const s) {
 
 hfa hfa_new(void *data, size_t arr_size, hft el_type) {
   hfa out = {
-    .type = HF_ARRAY, .el_type = HF_TYP_INVALID, .data = NULL, .arr_size = 0 };
+    .type = HF_TYP_A, .el_type = HF_TYP_INVALID, .data = NULL, .len = 0 };
 
   if (!hft_is_valid(el_type) || !hft_is_numeric(el_type)) {
     out.error = HF_ERR_INVALID_TYPE;
