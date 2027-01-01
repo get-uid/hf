@@ -99,7 +99,7 @@ typedef struct {
   hft el_type;
   hfe error;
   void *data;
-  size_t arr_size;
+  size_t len;
 } hfa;
 
 hfa hfa_new(void *data, size_t arr_len, hft el_type);
@@ -259,17 +259,17 @@ hfa hfa_new(void *data, size_t arr_size, hft el_type) {
     return out;
   }
   out.el_type = el_type;
-  out.arr_len = hfa_len(arr_size, el_type, &out.error);
+  out.len = hfa_len(arr_size, el_type, &out.error);
   if (out.error != HF_ERR_NONE) return out;
 
   size_t el_size = hft_size(el_type, &out.error);
   if (out.error != HF_ERR_NONE) return out;
-  if (out.arr_len > SIZE_MAX / el_size) {
+  if (out.len > SIZE_MAX / el_size) {
     out.error = HF_ERR_INVALID_LENGTH;
     return out;
   }
   
-  size_t bytes = out.arr_len * el_size;
+  size_t bytes = out.len * el_size;
   void *copy = (void*) malloc(bytes);
   if (!copy) {
     out.error = HF_ERR_MALLOC_FAILED;
